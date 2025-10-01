@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIZ: Ferramentas Google</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .answer-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct {
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* green-600 */
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #dc2626 !important; /* red-600 */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+        .progress-bar-inner {
+            transition: width 0.4s ease-in-out;
+        }
+        .level-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .level-básico { background-color: #dbeafe; color: #1e40af; }
+        .level-intermediário { background-color: #fee2e2; color: #991b1b; }
+        .level-avançado { background-color: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-6 md:p-8 border border-gray-200/80">
+        
+        <!-- Tela Inicial -->
+        <div id="start-screen" class="text-center fade-in">
+            <img src="./src/Logo Winner.png" width="120" height="120" alt="Logo Winner" class="mx-auto mb-4">
+           <!--  <svg class="w-16 h-16 mx-auto mb-4 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0l-.07.002z" />
+            </svg> -->
+
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-4">QUIZ: Ferramentas Google</h1>
+            <p class="text-slate-600 mb-8 max-w-md mx-auto">Teste seus conhecimentos com 15 perguntas sobre as principais ferramentas do Google.</p>
+            <button id="start-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                Começar Desafio!
+            </button>
+        </div>
+
+        <!-- Tela do Quiz -->
+        <div id="quiz-screen" class="hidden">
+            <div class="mb-4">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 id="question-counter" class="text-sm font-semibold text-slate-600"></h2>
+                    <div id="score-counter" class="text-sm font-semibold text-indigo-600">Pontos: 0</div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full progress-bar-inner" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div id="level-badge-container" class="mb-4"></div>
+            
+            <p id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-6 min-h-[6rem]"></p>
+
+            <div id="answer-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            
+            <div id="feedback-container" class="mt-6 text-center p-4 rounded-lg min-h-[4rem] flex items-center justify-center transition-all">
+                <p id="feedback-text" class="text-slate-700 font-medium"></p>
+            </div>
+
+            <button id="next-btn" class="hidden w-full mt-4 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-slate-300">
+                Próxima Pergunta
+            </button>
+        </div>
+
+        <!-- Tela Final -->
+        <div id="end-screen" class="hidden text-center">
+             <svg class="w-16 h-16 mx-auto mb-4 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-4">Quiz Finalizado!</h1>
+            <p id="final-score" class="text-2xl text-slate-600 mb-2"></p>
+            <p id="final-message" class="text-slate-500 mb-8"></p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button id="restart-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                    Jogar Novamente
+                </button>
+                <a href="#" id="next-quiz-link" class="w-full block bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-slate-300 no-underline text-center">
+                    Próximo Quiz
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // --- Nível Básico (8) ---
+            {
+                level: "Básico",
+                question: "Qual ferramenta do Google é usada principalmente para enviar e receber e-mails?",
+                answers: [
+                    { text: "Google Drive", correct: false },
+                    { text: "Gmail", correct: true, rationale: "Correto! Gmail é o serviço de e-mail do Google." },
+                    { text: "Google Docs", correct: false },
+                    { text: "Google Chrome", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Para que serve o Google Chrome?",
+                answers: [
+                    { text: "Para editar fotos", correct: false },
+                    { text: "Para criar planilhas", correct: false },
+                    { text: "Para navegar na internet", correct: true, rationale: "Exato! O Chrome é um navegador web para acessar sites." },
+                    { text: "Para guardar arquivos", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Onde você pode guardar seus arquivos online, como fotos e documentos, usando uma ferramenta do Google?",
+                answers: [
+                    { text: "Gmail", correct: false },
+                    { text: "Google Drive", correct: true, rationale: "Perfeito! O Drive é o serviço de armazenamento em nuvem do Google." },
+                    { text: "YouTube", correct: false },
+                    { text: "Google Agenda", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual aplicativo do Google é similar ao Microsoft Word, usado para criar e editar textos?",
+                answers: [
+                    { text: "Google Planilhas", correct: false },
+                    { text: "Google Apresentações", correct: false },
+                    { text: "Google Documentos", correct: true, rationale: "Correto! O Google Docs (Documentos) é o editor de texto online." },
+                    { text: "Google Formulários", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Se você precisa encontrar um endereço ou traçar uma rota para um lugar, qual ferramenta do Google você usa?",
+                answers: [
+                    { text: "Google Earth", correct: false },
+                    { text: "Google Maps", correct: true, rationale: "Exato! O Maps é a ferramenta para navegação e exploração de locais." },
+                    { text: "Google Drive", correct: false },
+                    { text: "Waze", correct: false } // Waze é do Google, mas a principal é Maps
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual ferramenta do Google é a mais popular para assistir e compartilhar vídeos?",
+                answers: [
+                    { text: "Google Fotos", correct: false },
+                    { text: "Google Drive", correct: false },
+                    { text: "YouTube", correct: true, rationale: "Perfeito! O YouTube é a maior plataforma de vídeos do mundo." },
+                    { text: "Google Meet", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Para criar apresentações de slides, similar ao PowerPoint, qual ferramenta do Google você utilizaria?",
+                answers: [
+                    { text: "Google Documentos", correct: false },
+                    { text: "Google Apresentações", correct: true, rationale: "Correto! Google Slides (Apresentações) é a ferramenta para criar slides." },
+                    { text: "Google Jamboard", correct: false },
+                    { text: "Google Sites", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual a principal função do Google Tradutor?",
+                answers: [
+                    { text: "Corrigir a gramática de um texto", correct: false },
+                    { text: "Traduzir palavras e textos entre diferentes idiomas", correct: true, rationale: "Exato! É a ferramenta para tradução de idiomas." },
+                    { text: "Aprender a programar", correct: false },
+                    { text: "Pesquisar o significado das palavras", correct: false }
+                ]
+            },
+             // --- Nível Intermediário (4) ---
+            {
+                level: "Intermediário",
+                question: "No Google Planilhas, o que a função `SOMA(A1:A5)` faz?",
+                answers: [
+                    { text: "Conta quantos números existem de A1 a A5", correct: false },
+                    { text: "Calcula a média dos valores de A1 a A5", correct: false },
+                    { text: "Soma todos os valores contidos nas células de A1 até A5", correct: true, rationale: "Correto! A função SOMA é usada para adicionar os valores de um intervalo de células." },
+                    { text: "Multiplica os valores de A1 e A5", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "Qual é o principal objetivo do Google Formulários?",
+                answers: [
+                    { text: "Criar documentos de texto complexos", correct: false },
+                    { text: "Criar pesquisas, testes e coletar respostas de forma organizada", correct: true, rationale: "Exato! O Forms é ideal para coletar dados de múltiplas pessoas." },
+                    { text: "Editar vídeos para o YouTube", correct: false },
+                    { text: "Desenhar logotipos e imagens", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "No Google Drive, o que significa 'compartilhar' um arquivo com permissão de 'Editor'?",
+                answers: [
+                    { text: "A pessoa só pode ver o arquivo, mas não pode baixar", correct: false },
+                    { text: "A pessoa pode visualizar, comentar e também fazer alterações no arquivo", correct: true, rationale: "Perfeito! A permissão de Editor concede controle quase total sobre o conteúdo do arquivo." },
+                    { text: "A pessoa recebe uma cópia do arquivo por e-mail", correct: false },
+                    { text: "A pessoa pode ver e baixar, mas não pode alterar o original", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "Qual a principal utilidade do Google Agenda?",
+                answers: [
+                    { text: "Fazer listas de compras", correct: false },
+                    { text: "Organizar e compartilhar seus compromissos, eventos e lembretes", correct: true, rationale: "Correto! A Agenda ajuda a gerenciar seu tempo e agendar reuniões." },
+                    { text: "Guardar contatos de amigos e familiares", correct: false },
+                    { text: "Anotar ideias e pensamentos", correct: false }
+                ]
+            },
+            // --- Nível Avançado (3) ---
+            {
+                level: "Avançado",
+                question: "Na Pesquisa Google, o que o operador `filetype:pdf` faz quando adicionado a uma busca?",
+                answers: [
+                    { text: "Procura a palavra 'pdf' dentro dos sites", correct: false },
+                    { text: "Abre um leitor de PDF no navegador", correct: false },
+                    { text: "Restringe os resultados da busca para mostrar apenas arquivos no formato PDF", correct: true, rationale: "Exato! É um operador de busca avançada para filtrar por tipo de arquivo." },
+                    { text: "Converte a página de resultados para o formato PDF", correct: false }
+                ]
+            },
+            {
+                level: "Avançado",
+                question: "Qual ferramenta do Google é ideal para criar notas rápidas, listas de tarefas e lembretes de forma simples e visual?",
+                answers: [
+                    { text: "Google Documentos", correct: false },
+                    { text: "Google Keep", correct: true, rationale: "Perfeito! O Keep funciona como um mural de post-its digital, sincronizado entre dispositivos." },
+                    { text: "Google Tarefas", correct: false },
+                    { text: "Bloco de Notas do Windows", correct: false }
+                ]
+            },
+            {
+                level: "Avançado",
+                question: "Qual a principal diferença entre a versão gratuita do Gmail e a versão dentro do Google Workspace?",
+                answers: [
+                    { text: "A versão Workspace tem mais espaço de armazenamento gratuito", correct: false },
+                    { text: "O Google Workspace permite o uso de um e-mail com domínio personalizado (ex: seu.nome@suaempresa.com)", correct: true, rationale: "Correto! Esta é uma das principais características do Workspace, além de recursos administrativos e de segurança aprimorados." },
+                    { text: "A versão gratuita não permite enviar anexos", correct: false },
+                    { text: "Não há diferenças, apenas o nome", correct: false }
+                ]
+            }
+        ];
+
+        // --- Lógica do Quiz ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextQuizLink = document.getElementById('next-quiz-link');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreCounter = document.getElementById('score-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const levelBadgeContainer = document.getElementById('level-badge-container');
+        const questionText = document.getElementById('question-text');
+        const answerButtons = document.getElementById('answer-buttons');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const finalScore = document.getElementById('final-score');
+        const finalMessage = document.getElementById('final-message');
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        nextQuizLink.href = "prova-google-ferramentas.html";
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in');
+            updateScoreDisplay();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            questionCounter.innerText = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionText.innerText = currentQuestion.question;
+            
+            const levelClass = `level-${currentQuestion.level.toLowerCase()}`;
+            levelBadgeContainer.innerHTML = `<span class="level-badge ${levelClass}">${currentQuestion.level}</span>`;
+
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span>${answer.text}</span>`;
+                button.classList.add('answer-btn', 'w-full', 'relative', 'bg-white', 'border-2', 'border-slate-300', 'hover:bg-slate-100', 'hover:border-indigo-400', 'text-slate-700', 'font-medium', 'py-3', 'px-4', 'rounded-lg', 'text-left');
+                if (answer.correct) {
+                    button.dataset.correct = answer.correct;
+                    button.dataset.rationale = answer.rationale;
+                }
+                button.addEventListener('click', selectAnswer);
+                answerButtons.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            while (answerButtons.firstChild) {
+                answerButtons.removeChild(answerButtons.firstChild);
+            }
+            feedbackContainer.classList.remove('bg-green-100', 'bg-red-100');
+            feedbackText.innerText = "";
+            nextBtn.classList.add('hidden');
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+
+            if (isCorrect) {
+                score++;
+                updateScoreDisplay();
+            }
+            
+            const rationale = Array.from(answerButtons.children).find(btn => btn.dataset.correct === 'true').dataset.rationale;
+            feedbackText.innerText = rationale;
+            feedbackContainer.classList.add(isCorrect ? 'bg-green-100' : 'bg-red-100');
+            
+            Array.from(answerButtons.children).forEach(button => {
+                button.disabled = true;
+                setStatusClass(button, button.dataset.correct === 'true', button === selectedBtn);
+            });
+            
+            progressBar.style.width = `${(currentQuestionIndex + 1) / quizData.length * 100}%`;
+            nextBtn.classList.remove('hidden');
+        }
+
+        function setStatusClass(element, isCorrect, isSelected) {
+             const icon = document.createElement('div');
+             icon.classList.add('absolute', 'right-4', 'top-1/2', '-translate-y-1/2');
+            if (isCorrect) {
+                element.classList.add('correct');
+                icon.innerHTML = `<svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
+                element.appendChild(icon);
+            } else if (isSelected) {
+                element.classList.add('incorrect');
+                icon.innerHTML = `<svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+                element.appendChild(icon);
+            }
+        }
+        
+        function updateScoreDisplay() {
+            scoreCounter.innerText = `Pontos: ${score}`;
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            quizScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('fade-in');
+            finalScore.innerText = `Sua pontuação final: ${score} de ${quizData.length}!`;
+            let message = "Continue estudando e aprendendo!";
+            const percentage = (score / quizData.length) * 100;
+            if (percentage === 100) {
+                message = "Incrível! Você é um verdadeiro especialista nas Ferramentas Google!";
+            } else if (percentage >= 70) {
+                message = "Excelente desempenho! Você domina o assunto.";
+            } else if (percentage >= 50) {
+                message = "Bom trabalho! Você tem um conhecimento sólido.";
+            }
+            finalMessage.innerText = message;
+        }
+    </script>
+</body>
+</html>
+

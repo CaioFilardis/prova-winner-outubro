@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIZ: Desafio de Hardware (Todos os Níveis)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .answer-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct {
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* green-600 */
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #dc2626 !important; /* red-600 */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+        .progress-bar-inner {
+            transition: width 0.4s ease-in-out;
+        }
+        .level-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .level-basic { background-color: #dbeafe; color: #1e40af; }
+        .level-intermediate { background-color: #fee2e2; color: #991b1b; }
+        .level-advanced { background-color: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-6 md:p-8 border border-gray-200/80">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center fade-in">
+            <img src="./src/Logo Winner.png" width="120" height="120" alt="Logo Winner" class="mx-auto mb-4">
+            <!-- <svg class="w-16 h-16 mx-auto mb-4 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 21v-1.5M15.75 3v1.5M12 6.375v11.25M12 21v-1.5m-3.75-3.75H12m-3.75 0h-1.5m5.625 0h1.5m2.625-3.75H12m5.625 0h1.5m-1.5-3.75H12m2.625 0h1.5m-5.625 3.75H12m5.625 0h1.5" />
+            </svg> -->
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-4">QUIZ: Desafio de Hardware</h1>
+            <p class="text-slate-600 mb-8 max-w-md mx-auto">Teste seus conhecimentos com 20 perguntas de hardware, do básico ao avançado.</p>
+            <button id="start-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                Começar Desafio!
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="mb-4">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 id="question-counter" class="text-sm font-semibold text-slate-600"></h2>
+                    <div id="score-counter" class="text-sm font-semibold text-indigo-600">Pontos: 0</div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full progress-bar-inner" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div id="level-badge-container" class="mb-4"></div>
+            
+            <p id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-6 min-h-[6rem]"></p>
+
+            <div id="answer-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            
+            <div id="feedback-container" class="mt-6 text-center p-4 rounded-lg min-h-[4rem] flex items-center justify-center transition-all">
+                <p id="feedback-text" class="text-slate-700 font-medium"></p>
+            </div>
+
+            <button id="next-btn" class="hidden w-full mt-4 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-slate-300">
+                Próxima Pergunta
+            </button>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="hidden text-center">
+             <svg class="w-16 h-16 mx-auto mb-4 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-4">Quiz Finalizado!</h1>
+            <p id="final-score" class="text-2xl text-slate-600 mb-2"></p>
+            <p id="final-message" class="text-slate-500 mb-8"></p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button id="restart-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                    Jogar Novamente
+                </button>
+                <a href="#" target="_blank" target="_blank" id="next-quiz-link" class="w-full block bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-slate-300 no-underline text-center">
+                    Próximo Quiz
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // --- Nível Básico ---
+            {
+                level: "Básico",
+                question: "Para que serve a Memória RAM?",
+                answers: [
+                    { text: "Armazenar arquivos permanentemente", correct: false },
+                    { text: "Processar os gráficos dos jogos", correct: false },
+                    { text: "Guardar temporariamente os dados dos programas abertos", correct: true, rationale: "Correto! A RAM é uma memória volátil e rápida, usada pelos programas em execução." },
+                    { text: "Conectar o computador à internet", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual a principal função da Placa de Vídeo (GPU)?",
+                answers: [
+                    { text: "Produzir som", correct: false },
+                    { text: "Gerar e exibir imagens na tela", correct: true, rationale: "Exato! A GPU é especializada em processamento gráfico, essencial para jogos e vídeos." },
+                    { text: "Aumentar a velocidade da internet", correct: false },
+                    { text: "Armazenar o sistema operacional", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Para que serve o cooler (ventoinha) que fica em cima do processador?",
+                answers: [
+                    { text: "Fazer o computador fazer menos barulho", correct: false },
+                    { text: "Ajudar a placa de vídeo", correct: false },
+                    { text: "Impedir que o processador esquente demais", correct: true, rationale: "Perfeito! O cooler dissipa o calor para manter a temperatura do processador segura." },
+                    { text: "Acelerar a memória RAM", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual dos seguintes é um periférico de ENTRADA?",
+                answers: [
+                    { text: "Monitor", correct: false },
+                    { text: "Impressora", correct: false },
+                    { text: "Caixas de som", correct: false },
+                    { text: "Teclado", correct: true, rationale: "Correto! O teclado envia informações (entrada) para o computador." }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual a principal vantagem de um SSD em comparação a um HD tradicional?",
+                answers: [
+                    { text: "É muito mais rápido por não ter partes móveis", correct: true, rationale: "Exato! A tecnologia flash do SSD permite acesso quase instantâneo aos dados." },
+                    { text: "Consegue armazenar muito mais dados", correct: false },
+                    { text: "É mais barato", correct: false },
+                    { text: "Dura mais tempo", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Para que serve uma porta USB?",
+                answers: [
+                    { text: "Apenas para conectar o monitor", correct: false },
+                    { text: "Conectar periféricos como mouses, teclados e pen drives", correct: true, rationale: "Correto! USB é um padrão universal para conectar uma grande variedade de dispositivos." },
+                    { text: "Apenas para carregar o celular", correct: false },
+                    { text: "Para conectar o cabo de rede", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual a função de um microfone conectado ao computador?",
+                answers: [
+                    { text: "Reproduzir sons e músicas", correct: false },
+                    { text: "Digitar textos usando a voz", correct: false },
+                    { text: "Capturar áudio para o computador", correct: true, rationale: "Perfeito! O microfone converte ondas sonoras em sinais elétricos para o PC." },
+                    { text: "Melhorar a qualidade da imagem", correct: false }
+                ]
+            },
+             {
+                level: "Básico",
+                question: "O que a tecnologia Wi-Fi permite que um computador faça?",
+                answers: [
+                    { text: "Aumentar a memória RAM", correct: false },
+                    { text: "Deixar a tela com mais brilho", correct: false },
+                    { text: "Conectar-se à internet sem usar cabos", correct: true, rationale: "Exato! Wi-Fi é uma tecnologia de rede sem fio para acesso à internet." },
+                    { text: "Imprimir documentos", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "O que acontece com os dados na Memória RAM quando o computador é desligado?",
+                answers: [
+                    { text: "Ficam guardados para sempre", correct: false },
+                    { text: "São transferidos para o processador", correct: false },
+                    { text: "São apagados", correct: true, rationale: "Correto! A RAM é uma memória volátil, o que significa que ela perde os dados sem energia." },
+                    { text: "São enviados para a nuvem", correct: false }
+                ]
+            },
+             {
+                level: "Básico",
+                question: "Qual o nome da 'caixa' que protege as peças do computador?",
+                answers: [
+                    { text: "Monitor", correct: false },
+                    { text: "Estabilizador", correct: false },
+                    { text: "Teclado", correct: false },
+                    { text: "Gabinete", correct: true, rationale: "Correto! O gabinete é a estrutura que abriga e protege todos os componentes internos." }
+                ]
+            },
+            // --- Nível Intermediário ---
+            {
+                level: "Intermediário",
+                question: "Qual a principal função da BIOS/UEFI da placa-mãe?",
+                answers: [
+                    { text: "Controlar a velocidade da ventoinha", correct: false },
+                    { text: "Realizar a inicialização do hardware e carregar o sistema operacional", correct: true, rationale: "Exato! É o primeiro software a rodar, verificando os componentes antes de iniciar o SO." },
+                    { text: "Proteger o computador contra vírus", correct: false },
+                    { text: "Armazenar os drivers dos periféricos", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "O que diferencia uma fonte de alimentação (PSU) modular de uma não-modular?",
+                answers: [
+                    { text: "A modular é sempre mais potente", correct: false },
+                    { text: "A modular permite conectar apenas os cabos necessários", correct: true, rationale: "Correto! Isso melhora a organização interna e o fluxo de ar no gabinete." },
+                    { text: "A modular não precisa de ventoinha", correct: false },
+                    { text: "A modular é feita de plástico", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "A taxa de atualização de um monitor, medida em Hertz (Hz), representa:",
+                answers: [
+                    { text: "A quantidade de cores que ele pode exibir", correct: false },
+                    { text: "O brilho máximo da tela", correct: false },
+                    { text: "Quantas vezes a imagem é atualizada por segundo", correct: true, rationale: "Perfeito! Uma taxa maior (ex: 144Hz) resulta em movimentos mais fluidos." },
+                    { text: "O tempo que o monitor leva para ligar", correct: false }
+                ]
+            },
+             {
+                level: "Intermediário",
+                question: "No contexto de desempenho de um PC, o que é um 'gargalo' (bottleneck)?",
+                answers: [
+                    { text: "Um defeito físico na placa-mãe", correct: false },
+                    { text: "Um componente que limita o desempenho de todo o sistema", correct: true, rationale: "Exato! Ocorre quando uma peça (ex: CPU fraca) não acompanha o resto (ex: GPU forte)." },
+                    { text: "Um tipo de vírus que deixa o PC lento", correct: false },
+                    { text: "A falta de espaço no disco rígido", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "Qual a principal função do Chipset em uma placa-mãe moderna?",
+                answers: [
+                    { text: "Processar os gráficos integrados", correct: false },
+                    { text: "Regular a voltagem para a CPU", correct: false },
+                    { text: "Gerenciar a comunicação entre CPU, RAM e periféricos", correct: true, rationale: "Correto! O chipset é o 'controlador de tráfego' da placa-mãe." },
+                    { text: "Armazenar a data e a hora do sistema", correct: false }
+                ]
+            },
+            // --- Nível Avançado ---
+            {
+                level: "Avançado",
+                question: "Qual a principal vantagem técnica de um SSD M.2 NVMe sobre um SSD SATA?",
+                answers: [
+                    { text: "Ele consome menos energia", correct: false },
+                    { text: "Comunica-se diretamente com a CPU pelo barramento PCIe, mais rápido", correct: true, rationale: "Exato! NVMe evita o gargalo da interface SATA, atingindo velocidades muito maiores." },
+                    { text: "Ele possui uma vida útil maior", correct: false },
+                    { text: "É mais resistente a impactos físicos", correct: false }
+                ]
+            },
+            {
+                level: "Avançado",
+                question: "O que significa 'Memória RAM ECC' e onde ela é mais utilizada?",
+                answers: [
+                    { text: "É uma RAM com luzes RGB para gamers", correct: false },
+                    { text: "RAM com 'Error-Correcting Code', usada em servidores para evitar corrupção de dados", correct: true, rationale: "Correto! A memória ECC pode detectar e corrigir erros de bit, sendo crucial para sistemas críticos." },
+                    { text: "É um tipo de memória mais rápida para notebooks", correct: false },
+                    { text: "RAM que não precisa de energia para manter os dados", correct: false }
+                ]
+            },
+            {
+                level: "Avançado",
+                question: "Na arquitetura de uma CPU, qual a diferença entre um 'core' (núcleo) e uma 'thread'?",
+                answers: [
+                    { text: "Core é para cálculo e thread é para gráficos", correct: false },
+                    { text: "São a mesma coisa, apenas nomes diferentes", correct: false },
+                    { text: "Core é a unidade de processamento física; thread pode ser uma tarefa ou uma subdivisão virtual de um core", correct: true, rationale: "Perfeito. Tecnologias como Hyper-Threading permitem que um core físico gerencie duas threads (tarefas) simultaneamente." },
+                    { text: "Core é o processador principal e thread é um secundário", correct: false }
+                ]
+            },
+             {
+                level: "Avançado",
+                question: "Qual a função do VRM (Módulo Regulador de Voltagem) em uma placa-mãe?",
+                answers: [
+                    { text: "Controlar a velocidade das portas USB", correct: false },
+                    { text: "Fornecer energia limpa e estável na voltagem correta para a CPU", correct: true, rationale: "Exato! Um VRM robusto é essencial para a estabilidade do sistema, especialmente em overclock." },
+                    { text: "Gerenciar a saída de áudio digital", correct: false },
+                    { text: "Armazenar as configurações da BIOS", correct: false }
+                ]
+            },
+            {
+                level: "Avançado",
+                question: "Qual tecnologia sincroniza a taxa de atualização do monitor com os quadros gerados pela GPU para evitar cortes na imagem ('screen tearing')?",
+                answers: [
+                    { text: "Ray Tracing", correct: false },
+                    { text: "Overclocking", correct: false },
+                    { text: "RAID 0", correct: false },
+                    { text: "Sincronização Adaptativa (Adaptive Sync)", correct: true, rationale: "Correto! É a tecnologia por trás do FreeSync (AMD) e G-Sync (NVIDIA)." }
+                ]
+            }
+        ];
+
+        // --- Lógica do Quiz (não precisa alterar) ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextQuizLink = document.getElementById('next-quiz-link');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreCounter = document.getElementById('score-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const levelBadgeContainer = document.getElementById('level-badge-container');
+        const questionText = document.getElementById('question-text');
+        const answerButtons = document.getElementById('answer-buttons');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const finalScore = document.getElementById('final-score');
+        const finalMessage = document.getElementById('final-message');
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        nextQuizLink.href = "prova-software.html";
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in');
+            updateScoreDisplay();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            questionCounter.innerText = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionText.innerText = currentQuestion.question;
+            
+            // Level Badge
+            const levelClass = `level-${currentQuestion.level.toLowerCase()}`;
+            levelBadgeContainer.innerHTML = `<span class="level-badge ${levelClass}">${currentQuestion.level}</span>`;
+
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span>${answer.text}</span>`;
+                button.classList.add('answer-btn', 'w-full', 'relative', 'bg-white', 'border-2', 'border-slate-300', 'hover:bg-slate-100', 'hover:border-indigo-400', 'text-slate-700', 'font-medium', 'py-3', 'px-4', 'rounded-lg', 'text-left');
+                if (answer.correct) {
+                    button.dataset.correct = answer.correct;
+                    button.dataset.rationale = answer.rationale;
+                }
+                button.addEventListener('click', selectAnswer);
+                answerButtons.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            while (answerButtons.firstChild) {
+                answerButtons.removeChild(answerButtons.firstChild);
+            }
+            feedbackContainer.classList.remove('bg-green-100', 'bg-red-100');
+            feedbackText.innerText = "";
+            nextBtn.classList.add('hidden');
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+
+            if (isCorrect) {
+                score++;
+                updateScoreDisplay();
+            }
+            
+            const rationale = Array.from(answerButtons.children).find(btn => btn.dataset.correct === 'true').dataset.rationale;
+            feedbackText.innerText = rationale;
+            feedbackContainer.classList.add(isCorrect ? 'bg-green-100' : 'bg-red-100');
+            
+            Array.from(answerButtons.children).forEach(button => {
+                button.disabled = true;
+                setStatusClass(button, button.dataset.correct === 'true', button === selectedBtn);
+            });
+            
+            progressBar.style.width = `${(currentQuestionIndex + 1) / quizData.length * 100}%`;
+            nextBtn.classList.remove('hidden');
+        }
+
+        function setStatusClass(element, isCorrect, isSelected) {
+             const icon = document.createElement('div');
+             icon.classList.add('absolute', 'right-4', 'top-1/2', '-translate-y-1/2');
+            if (isCorrect) {
+                element.classList.add('correct');
+                icon.innerHTML = `<svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
+                element.appendChild(icon);
+            } else if (isSelected) {
+                element.classList.add('incorrect');
+                icon.innerHTML = `<svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+                element.appendChild(icon);
+            }
+        }
+        
+        function updateScoreDisplay() {
+            scoreCounter.innerText = `Pontos: ${score}`;
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            quizScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('fade-in');
+            finalScore.innerText = `Sua pontuação final: ${score} de ${quizData.length}!`;
+            let message = "Continue estudando e aprendendo!";
+            const percentage = (score / quizData.length) * 100;
+            if (percentage === 100) {
+                message = "Incrível! Você é um verdadeiro especialista em hardware!";
+            } else if (percentage >= 75) {
+                message = "Excelente desempenho! Você domina o assunto.";
+            } else if (percentage >= 50) {
+                message = "Bom trabalho! Você tem um conhecimento sólido.";
+            }
+            finalMessage.innerText = message;
+        }
+    </script>
+</body>
+</html>
+

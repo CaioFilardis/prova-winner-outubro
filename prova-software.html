@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIZ: Software e Ambiente Windows</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .answer-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct {
+            background-color: #22c55e !important; /* green-500 */
+            color: white !important;
+            border-color: #16a34a !important; /* green-600 */
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* red-500 */
+            color: white !important;
+            border-color: #dc2626 !important; /* red-600 */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+        .progress-bar-inner {
+            transition: width 0.4s ease-in-out;
+        }
+        .level-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .level-básico { background-color: #dbeafe; color: #1e40af; }
+        .level-intermediário { background-color: #fee2e2; color: #991b1b; }
+        .level-avançado { background-color: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-6 md:p-8 border border-gray-200/80">
+        
+        <!-- Tela Inicial -->
+        <div id="start-screen" class="text-center fade-in">
+            <img src="./src/Logo Winner.png" width="120" height="120" alt="Logo Winner" class="mx-auto mb-4">
+             <!-- <svg class="w-16 h-16 mx-auto mb-4 text-indigo-500" xmlns="http://www.w.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg> -->
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-4">QUIZ: Software e Windows</h1>
+            <p class="text-slate-600 mb-8 max-w-md mx-auto">Teste seus conhecimentos com 15 perguntas sobre conceitos de software e o ambiente Windows.</p>
+            <button id="start-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                Começar Desafio!
+            </button>
+        </div>
+
+        <!-- Tela do Quiz -->
+        <div id="quiz-screen" class="hidden">
+            <div class="mb-4">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 id="question-counter" class="text-sm font-semibold text-slate-600"></h2>
+                    <div id="score-counter" class="text-sm font-semibold text-indigo-600">Pontos: 0</div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full progress-bar-inner" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div id="level-badge-container" class="mb-4"></div>
+            
+            <p id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-6 min-h-[6rem]"></p>
+
+            <div id="answer-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            
+            <div id="feedback-container" class="mt-6 text-center p-4 rounded-lg min-h-[4rem] flex items-center justify-center transition-all">
+                <p id="feedback-text" class="text-slate-700 font-medium"></p>
+            </div>
+
+            <button id="next-btn" class="hidden w-full mt-4 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-slate-300">
+                Próxima Pergunta
+            </button>
+        </div>
+
+        <!-- Tela Final -->
+        <div id="end-screen" class="hidden text-center">
+             <svg class="w-16 h-16 mx-auto mb-4 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 mb-4">Quiz Finalizado!</h1>
+            <p id="final-score" class="text-2xl text-slate-600 mb-2"></p>
+            <p id="final-message" class="text-slate-500 mb-8"></p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button id="restart-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                    Jogar Novamente
+                </button>
+                <a href="#" target="_blank" id="next-quiz-link" class="w-full block bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-slate-300 no-underline text-center">
+                    Próximo Quiz
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // --- Nível Básico (8) ---
+            {
+                level: "Básico",
+                question: "O que é um 'Software'?",
+                answers: [
+                    { text: "Qualquer peça física do computador, como o mouse", correct: false },
+                    { text: "Um conjunto de programas e instruções que dizem ao computador o que fazer", correct: true, rationale: "Correto! Software é a parte lógica, os programas que usamos." },
+                    { text: "A tela do computador", correct: false },
+                    { text: "Um tipo de cabo para conectar na internet", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual dos seguintes é um exemplo de 'Software de Sistema'?",
+                answers: [
+                    { text: "Microsoft Word", correct: false },
+                    { text: "Google Chrome", correct: false },
+                    { text: "Windows 11", correct: true, rationale: "Exato! O Windows é o sistema operacional que gerencia todo o hardware e outros softwares." },
+                    { text: "Um jogo", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Para que serve a 'Lixeira' na área de trabalho do Windows?",
+                answers: [
+                    { text: "Para guardar os programas mais usados", correct: false },
+                    { text: "Armazena temporariamente arquivos e pastas que você excluiu", correct: true, rationale: "Perfeito! A Lixeira permite que você recupere arquivos apagados por engano." },
+                    { text: "Para limpar o computador de vírus", correct: false },
+                    { text: "Para organizar suas fotos", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "O que geralmente encontramos na 'Barra de Tarefas' do Windows?",
+                answers: [
+                    { text: "Apenas a data e a hora", correct: false },
+                    { text: "Ícones de todos os arquivos do computador", correct: false },
+                    { text: "O Menu Iniciar e ícones de programas abertos ou fixados", correct: true, rationale: "Correto! A Barra de Tarefas facilita o acesso e a alternância entre programas." },
+                    { text: "As configurações de energia do PC", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Um arquivo com o nome 'trabalho.docx' foi provavelmente criado com qual programa?",
+                answers: [
+                    { text: "Paint", correct: false },
+                    { text: "Calculadora", correct: false },
+                    { text: "Microsoft Word", correct: true, rationale: "Exato! '.docx' é a extensão padrão para documentos do Microsoft Word." },
+                    { text: "Bloco de Notas", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Qual a função do atalho de teclado 'Ctrl + V'?",
+                answers: [
+                    { text: "Copiar um item selecionado", correct: false },
+                    { text: "Colar um item que foi copiado ou recortado", correct: true, rationale: "Correto! 'Ctrl + C' copia e 'Ctrl + V' cola o conteúdo na nova localização." },
+                    { text: "Salvar o arquivo atual", correct: false },
+                    { text: "Desfazer a última ação", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "O que é um 'ícone' na área de trabalho?",
+                answers: [
+                    { text: "Uma pequena imagem que representa um programa, arquivo ou pasta", correct: true, rationale: "Perfeito! Clicar em um ícone geralmente abre o item que ele representa." },
+                    { text: "O papel de parede da tela", correct: false },
+                    { text: "Uma mensagem de erro do sistema", correct: false },
+                    { text: "O nome do usuário do computador", correct: false }
+                ]
+            },
+            {
+                level: "Básico",
+                question: "Um navegador de internet como o Google Chrome é um tipo de software chamado de:",
+                answers: [
+                    { text: "Software de Sistema", correct: false },
+                    { text: "Software Aplicativo", correct: true, rationale: "Exato! Softwares aplicativos são programas que usamos para realizar tarefas específicas." },
+                    { text: "Driver de dispositivo", correct: false },
+                    { text: "Firmware", correct: false }
+                ]
+            },
+             // --- Nível Intermediário (4) ---
+            {
+                level: "Intermediário",
+                question: "Qual é a principal função de um 'driver' de dispositivo?",
+                answers: [
+                    { text: "Proteger o computador contra malware", correct: false },
+                    { text: "Permitir que o sistema operacional se comunique com uma peça de hardware", correct: true, rationale: "Correto! Sem o driver correto, o Windows não saberia como usar uma impressora ou placa de vídeo, por exemplo." },
+                    { text: "Organizar os arquivos em pastas", correct: false },
+                    { text: "Acelerar a velocidade da internet", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "No Windows, para que serve o 'Painel de Controle' ou o aplicativo 'Configurações'?",
+                answers: [
+                    { text: "Para navegar na internet e checar e-mails", correct: false },
+                    { text: "Apenas para mudar o papel de parede", correct: false },
+                    { text: "Para visualizar, alterar e gerenciar as configurações do sistema e do hardware", correct: true, rationale: "Exato! É o local central para personalizar e ajustar o funcionamento do Windows." },
+                    { text: "Para escrever textos e criar planilhas", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "Qual a principal diferença entre 'Suspender' (Sleep) e 'Hibernar' (Hibernate) um computador?",
+                answers: [
+                    { text: "'Suspender' desliga o PC completamente, enquanto 'Hibernar' não", correct: false },
+                    { text: "'Suspender' salva o trabalho na RAM (baixo consumo), 'Hibernar' salva no HD/SSD (consumo zero)", correct: true, rationale: "Perfeito! Suspender é mais rápido para voltar, mas consome um pouco de energia. Hibernar demora mais, mas não consome energia." },
+                    { text: "Não há diferença, são apenas nomes diferentes", correct: false },
+                    { text: "'Hibernar' é para notebooks e 'Suspender' é para desktops", correct: false }
+                ]
+            },
+            {
+                level: "Intermediário",
+                question: "Qual a diferença entre uma conta de usuário 'Administrador' e uma 'Padrão' no Windows?",
+                answers: [
+                    { text: "A conta 'Administrador' tem acesso à internet, a 'Padrão' não", correct: false },
+                    { text: "A conta 'Padrão' não pode criar arquivos de texto", correct: false },
+                    { text: "O 'Administrador' pode alterar configurações importantes do sistema e instalar programas", correct: true, rationale: "Correto! Uma conta Padrão é mais segura para o uso diário, pois não permite alterações que afetem outros usuários." },
+                    { text: "O 'Administrador' tem mais espaço de armazenamento", correct: false }
+                ]
+            },
+            // --- Nível Avançado (3) ---
+            {
+                level: "Avançado",
+                question: "Qual é a principal função do 'Registro do Windows' (Windows Registry)?",
+                answers: [
+                    { text: "Guardar cópias de segurança (backup) de todos os seus arquivos", correct: false },
+                    { text: "Um banco de dados hierárquico que armazena configurações de baixo nível para o sistema e aplicativos", correct: true, rationale: "Exato! O Registro contém informações cruciais sobre hardware, software e perfis de usuário. Modificá-lo incorretamente pode danificar o sistema." },
+                    { text: "Registrar todos os sites que você visita na internet", correct: false },
+                    { text: "Uma ferramenta para limpar arquivos temporários e otimizar o disco", correct: false }
+                ]
+            },
+            {
+                level: "Avançado",
+                question: "Qual é a principal vantagem prática de um sistema operacional de 64 bits sobre um de 32 bits?",
+                answers: [
+                    { text: "Ele é inerentemente mais seguro contra todos os tipos de vírus", correct: false },
+                    { text: "Ele consegue endereçar e utilizar mais de 4 GB de memória RAM", correct: true, rationale: "Perfeito! Sistemas de 32 bits são limitados a aproximadamente 4 GB de RAM, enquanto sistemas de 64 bits podem usar uma quantidade muito maior." },
+                    { text: "Ele ocupa menos espaço em disco", correct: false },
+                    { text: "Ele inicia e desliga o computador duas vezes mais rápido", correct: false }
+                ]
+            },
+            {
+                level: "Avançado",
+                question: "Para que um usuário avançado utilizaria o 'Gerenciador de Tarefas' (Task Manager) do Windows?",
+                answers: [
+                    { text: "Apenas para ver o uso da CPU e da memória", correct: false },
+                    { text: "Para criar novas pastas e organizar arquivos", correct: false },
+                    { text: "Para monitorar processos, finalizar aplicativos que não respondem e gerenciar programas de inicialização", correct: true, rationale: "Correto! É uma ferramenta poderosa para diagnosticar problemas de desempenho e gerenciar o que está rodando no sistema." },
+                    { text: "Para formatar o disco rígido e reinstalar o sistema", correct: false }
+                ]
+            }
+        ];
+
+        // --- Lógica do Quiz ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextQuizLink = document.getElementById('next-quiz-link');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreCounter = document.getElementById('score-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const levelBadgeContainer = document.getElementById('level-badge-container');
+        const questionText = document.getElementById('question-text');
+        const answerButtons = document.getElementById('answer-buttons');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const finalScore = document.getElementById('final-score');
+        const finalMessage = document.getElementById('final-message');
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        nextQuizLink.href = "prova-google-ferramentas.html";
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('fade-in');
+            updateScoreDisplay();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            questionCounter.innerText = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionText.innerText = currentQuestion.question;
+            
+            const levelClass = `level-${currentQuestion.level.toLowerCase()}`;
+            levelBadgeContainer.innerHTML = `<span class="level-badge ${levelClass}">${currentQuestion.level}</span>`;
+
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerHTML = `<span>${answer.text}</span>`;
+                button.classList.add('answer-btn', 'w-full', 'relative', 'bg-white', 'border-2', 'border-slate-300', 'hover:bg-slate-100', 'hover:border-indigo-400', 'text-slate-700', 'font-medium', 'py-3', 'px-4', 'rounded-lg', 'text-left');
+                if (answer.correct) {
+                    button.dataset.correct = answer.correct;
+                    button.dataset.rationale = answer.rationale;
+                }
+                button.addEventListener('click', selectAnswer);
+                answerButtons.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            while (answerButtons.firstChild) {
+                answerButtons.removeChild(answerButtons.firstChild);
+            }
+            feedbackContainer.classList.remove('bg-green-100', 'bg-red-100');
+            feedbackText.innerText = "";
+            nextBtn.classList.add('hidden');
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.currentTarget;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+
+            if (isCorrect) {
+                score++;
+                updateScoreDisplay();
+            }
+            
+            const rationale = Array.from(answerButtons.children).find(btn => btn.dataset.correct === 'true').dataset.rationale;
+            feedbackText.innerText = rationale;
+            feedbackContainer.classList.add(isCorrect ? 'bg-green-100' : 'bg-red-100');
+            
+            Array.from(answerButtons.children).forEach(button => {
+                button.disabled = true;
+                setStatusClass(button, button.dataset.correct === 'true', button === selectedBtn);
+            });
+            
+            progressBar.style.width = `${(currentQuestionIndex + 1) / quizData.length * 100}%`;
+            nextBtn.classList.remove('hidden');
+        }
+
+        function setStatusClass(element, isCorrect, isSelected) {
+             const icon = document.createElement('div');
+             icon.classList.add('absolute', 'right-4', 'top-1/2', '-translate-y-1/2');
+            if (isCorrect) {
+                element.classList.add('correct');
+                icon.innerHTML = `<svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
+                element.appendChild(icon);
+            } else if (isSelected) {
+                element.classList.add('incorrect');
+                icon.innerHTML = `<svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+                element.appendChild(icon);
+            }
+        }
+        
+        function updateScoreDisplay() {
+            scoreCounter.innerText = `Pontos: ${score}`;
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            quizScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('fade-in');
+            finalScore.innerText = `Sua pontuação final: ${score} de ${quizData.length}!`;
+            let message = "Continue estudando e aprendendo!";
+            const percentage = (score / quizData.length) * 100;
+            if (percentage === 100) {
+                message = "Incrível! Você é um verdadeiro especialista em software!";
+            } else if (percentage >= 70) {
+                message = "Excelente desempenho! Você domina o assunto.";
+            } else if (percentage >= 50) {
+                message = "Bom trabalho! Você tem um conhecimento sólido.";
+            }
+            finalMessage.innerText = message;
+        }
+    </script>
+</body>
+</html>
+
